@@ -68,8 +68,14 @@
             },
             {
               "id": "cfg-05",
+              "name": "aiApiUrl",
+              "value": "https://openrouter.ai/api/v1/chat/completions",
+              "type": "string"
+            },
+            {
+              "id": "cfg-05b",
               "name": "aiModel",
-              "value": "claude-opus-5",
+              "value": "google/gemma-4-31b-it:free",
               "type": "string"
             },
             {
@@ -146,21 +152,12 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "anthropicApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            }
-          ]
-        },
+        "url": "={{ $('Workflow Config').first().json.aiApiUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: $('Workflow Config').first().json.aiModel, max_tokens: 1000, output_config: { effort: 'low' }, system: $('Workflow Config').first().json.systemPrompt, messages: [{ role: 'user', content: 'FROM: ' + $json.senderName + ' <' + $json.sender + '>' + '\\nSUBJECT: ' + $json.subject + '\\nRECEIVED: ' + $json.receivedAt + '\\n\\nBODY:\\n' + $json.bodyText }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Workflow Config').first().json.aiModel, temperature: 0, max_tokens: 600, messages: [{ role: 'system', content: $('Workflow Config').first().json.systemPrompt }, { role: 'user', content: 'FROM: ' + $json.senderName + ' <' + $json.sender + '>' + '\\nSUBJECT: ' + $json.subject + '\\nRECEIVED: ' + $json.receivedAt + '\\n\\nBODY:\\n' + $json.bodyText }] }) }}",
         "options": {
           "timeout": 60000
         }
@@ -169,7 +166,7 @@
       "maxTries": 3,
       "waitBetweenTries": 5000,
       "onError": "continueErrorOutput",
-      "notes": "Claude Messages API via HTTP Request + n8n Anthropic credential. Retries 3x with 5s backoff; hard failures go to the error lane."
+      "notes": "OpenAI-compatible chat completions via HTTP Request; provider = aiApiUrl + aiModel in Workflow Config (default: free model on OpenRouter). Auth via Header Auth credential. Retries 3x with 5s backoff; hard failures go to the error lane."
     },
     {
       "id": "parse",
@@ -230,21 +227,12 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "anthropicApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            }
-          ]
-        },
+        "url": "={{ $('Workflow Config').first().json.aiApiUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: $('Workflow Config').first().json.aiModel, max_tokens: 1000, output_config: { effort: 'low', format: { type: 'json_schema', schema: { type: 'object', properties: { category: { type: 'string', enum: ['sales','support','spam','other'] }, summary: { type: 'string' }, urgency: { type: 'integer', enum: [1,2,3,4,5] } }, required: ['category','summary','urgency'], additionalProperties: false } } }, system: $('Workflow Config').first().json.systemPromptStrict, messages: [{ role: 'user', content: 'FROM: ' + $json.sender + '\\nSUBJECT: ' + $json.subject + '\\n\\nBODY:\\n' + $json.bodyText }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: $('Workflow Config').first().json.aiModel, temperature: 0, max_tokens: 600, messages: [{ role: 'system', content: $('Workflow Config').first().json.systemPromptStrict }, { role: 'user', content: 'FROM: ' + $json.sender + '\\nSUBJECT: ' + $json.subject + '\\n\\nBODY:\\n' + $json.bodyText }] }) }}",
         "options": {
           "timeout": 60000
         }
@@ -253,7 +241,7 @@
       "maxTries": 2,
       "waitBetweenTries": 5000,
       "onError": "continueErrorOutput",
-      "notes": "Escalation: same email, stricter prompt + Anthropic structured outputs (JSON schema) so the API guarantees valid JSON."
+      "notes": "Escalation: same email re-sent with a much stricter JSON-only system prompt at temperature 0."
     },
     {
       "id": "parse-retry",
@@ -610,7 +598,7 @@
         280
       ],
       "parameters": {
-        "content": "### 2 - Classify with AI (self-healing)\nClaude returns strict JSON: category, urgency 1-5, one-line summary.\n\nInvalid JSON -> one strict retry using Anthropic **structured outputs** (JSON schema) -> guaranteed fallback to `other`.\nAPI errors retry automatically with backoff, then drop to the error lane.",
+        "content": "### 2 - Classify with AI (self-healing)\nThe LLM returns strict JSON: category, urgency 1-5, one-line summary.\nProvider is config-driven (any OpenAI-compatible API: OpenRouter, Grok, OpenAI, Claude...).\n\nInvalid JSON -> one retry with a much stricter JSON-only prompt -> guaranteed fallback to `other`.\nAPI errors retry automatically with backoff, then drop to the error lane.",
         "width": 1560,
         "height": 560,
         "color": 5
