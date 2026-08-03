@@ -75,7 +75,7 @@
             {
               "id": "cfg-05b",
               "name": "aiModel",
-              "value": "google/gemma-4-31b-it:free",
+              "value": "nvidia/nemotron-3-super-120b-a12b:free",
               "type": "string"
             },
             {

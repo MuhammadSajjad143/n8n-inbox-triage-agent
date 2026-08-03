@@ -199,7 +199,7 @@ Design rationale, line by line:
 - **The retry prompt** (in Workflow Config → `systemPromptStrict`) is shorter and harsher: JSON-only, the exact shape restated, and an explicit "if unsure, output this exact fallback object" escape hatch — giving a struggling model a safe way to comply instead of improvising.
 - **`temperature: 0`** on both calls: classification should be deterministic, not creative.
 
-**Model & cost.** Default is a **free OpenRouter model** (`google/gemma-4-31b-it:free`) → **$0.00 per email**, rate-limited to ~50 requests/day. For production volume, point `aiModel`/`aiApiUrl` at a paid model: Claude Haiku 4.5 ≈ $0.001–0.002 per email, Claude Opus 5 ≈ $0.01, Grok/OpenAI mid-tier models in the same fractions-of-a-cent range. The provider is a config decision, not an architecture decision.
+**Model & cost.** Default is a **free OpenRouter model** (`nvidia/nemotron-3-super-120b-a12b:free`) → **$0.00 per email**, rate-limited to ~50 requests/day. Free-pool models are occasionally rate-limited upstream; if that happens, swap `aiModel` to another `:free` ID — the retry/error-lane machinery absorbs the hiccups either way. For production volume, point `aiModel`/`aiApiUrl` at a paid model: Claude Haiku 4.5 ≈ $0.001–0.002 per email, Claude Opus 5 ≈ $0.01, Grok/OpenAI mid-tier models in the same fractions-of-a-cent range. The provider is a config decision, not an architecture decision.
 
 ---
 
