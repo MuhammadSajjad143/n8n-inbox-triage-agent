@@ -48,17 +48,8 @@
           "value": "Errors"
         },
         "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Timestamp": "={{ $json.Timestamp }}",
-            "Workflow": "={{ $json.Workflow }}",
-            "Execution ID": "={{ $json['Execution ID'] }}",
-            "Failed Node": "={{ $json['Failed Node'] }}",
-            "Error Message": "={{ $json['Error Message'] }}",
-            "Email Sender": "={{ $json['Email Sender'] }}",
-            "Email Subject": "={{ $json['Email Subject'] }}",
-            "Execution URL": "={{ $json['Execution URL'] }}"
-          },
+          "mappingMode": "autoMapInputData",
+          "value": {},
           "matchingColumns": [],
           "schema": []
         },

@@ -65,7 +65,7 @@ flowchart LR
 | **Log to Google Sheets** (append) | Appends Timestamp, Sender, Subject, Category, Urgency, Summary, Message ID, Gmail Link to the **Triage Log** tab. Retries 3×. | The sheet is the audit log. Message ID makes rows traceable and de-duplicatable. |
 | **Sales or Urgent?** (IF) | `category == "sales"` OR `urgency >= 4`. | Exactly the escalation rule from the spec — and trivially editable for a client. |
 | **Alert Team on Slack** | Formatted message: sender, subject, category, urgency, summary, "Open in Gmail" link. | The link matters: one click from alert to action. |
-| **Apply Category Label → Mark Email as Read** (Gmail) | Adds the label mapped to the category (spam maps to Gmail's built-in `SPAM` label), then marks the message read. | **Mark-as-read runs last on purpose**: an email is only marked read after it has been logged. If anything upstream failed, the email stays unread and the next poll retries it — at-least-once processing. |
+| **Apply Category Label → Mark Email as Read** (Gmail) | Adds the label mapped to the category (spam maps to Gmail's built-in `SPAM` label), then marks the message read. | **Mark-as-read runs last on purpose**: an email is only marked read after everything else succeeded. A failed email stays visibly unread in the inbox *and* lands in the Errors tab with a deep link — nothing disappears silently. |
 
 ### Error handling (two layers)
 
@@ -207,14 +207,15 @@ Design rationale, line by line:
 
 | Failure | What happens | Where you see it |
 |---|---|---|
-| LLM API down / 429 / timeout / free-tier daily cap hit | 3 automatic retries with 5 s spacing; then the item drops to the error lane. Email stays **unread** → next poll retries the whole email. | Errors tab row + unread email |
+| LLM API down / 429 / timeout / free-tier daily cap hit | 3 automatic retries with 5 s spacing; then the item drops to the error lane with the email's context and Gmail link. The email stays **unread** in the inbox for follow-up. | Errors tab row + unread email |
 | LLM returns malformed JSON / prose / fenced JSON | Parser strips fences and salvages embedded JSON; if still invalid → stricter-prompt retry → fallback `other`. Run never fails. | `other` row with "review manually" summary |
 | LLM refuses or returns empty content | Same path as malformed JSON → retry → fallback `other`. | `other` row |
-| Google Sheets down / permission lost | 3 retries; then error lane. Because mark-as-read never ran, the email is reprocessed next poll. | Errors tab (if Sheets is fully down, the error workflow + Slack still fire on unhandled crashes) |
-| Slack fails (channel renamed, bot kicked) | 2 retries; then error lane — the item is recorded and the email stays unread for reprocessing. | Errors tab |
-| Gmail label ID wrong / label deleted | Label call fails → error lane. Fix the ID in Workflow Config; unread email reprocesses. | Errors tab |
+| Google Sheets down / permission lost | 3 retries; then error lane. The email stays unread and the Errors row carries its sender/subject/link for manual follow-up. | Errors tab (if Sheets is fully down, the error workflow + Slack still fire on unhandled crashes) |
+| Slack fails (channel renamed, bot kicked) | 2 retries; then error lane — the alert failure is recorded; the email stays unread. | Errors tab |
+| Gmail label ID wrong / label deleted | Label call fails → error lane. Fix the ID in Workflow Config; the Errors row links straight back to the affected email. | Errors tab |
 | Expression bug / anything unhandled | The **error workflow** fires: Errors-tab row + Slack ops alert with a link to the failed execution. | Slack + Errors tab |
-| Duplicate rows after a mid-run failure | By design: **at-least-once** semantics (mark-as-read is last). The Message ID column makes duplicates detectable/filterable. | Triage Log |
+| Failed email needs recovery | The Gmail trigger's time window has moved on, so a failed email is *not* silently re-run — it stays unread, with an Errors-tab row linking to it. Recovery is a deliberate step: open it from the link, or (production hardening) add a small scheduled sweep for `is:unread` mail older than the poll window. | Errors tab + inbox |
+| Duplicate rows | Possible if a run fails *after* the Sheets append (e.g. at the Slack step) and the email is later re-run manually. The Message ID column makes duplicates detectable/filterable. | Triage Log |
 | Huge email (attachment walls of text) | Body capped at 4000 chars before the LLM call — bounded cost, no token blowups. | — |
 | Malicious email tries prompt injection | Injection-defense line in the prompt + validation: even a manipulated response can only ever produce one of 4 categories and an integer 1–5. The model has no tools and no ability to send anything. | Worst case: a wrong label |
 
