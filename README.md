@@ -144,8 +144,8 @@ Copy the spreadsheet ID from the URL (`https://docs.google.com/spreadsheets/d/<T
 
 3. Open **Workflow Config** and replace the placeholders: `spreadsheetId`, the three `label_*` IDs, and (if different) `slackChannel`.
 4. In the error workflow, open **Log Crash to Errors Tab** and paste the same spreadsheet ID.
-5. Main workflow → **⋯ → Settings → Error Workflow** → select *Inbox Triage - Error Handler*.
-6. **Test without touching Gmail:** pin a sample from [`samples/sample-emails.json`](samples/sample-emails.json) onto the trigger (open trigger → *Edit Output* → paste one object) and hit *Execute Workflow*.
+5. The error workflow comes **pre-linked**: the export carries stable workflow IDs, so after importing both files the main workflow's *Settings → Error Workflow* already points at *Inbox Triage - Error Handler* (open Settings once to verify).
+6. **Test without touching Gmail:** the first sample email ships **pre-pinned** on the trigger — just hit *Execute Workflow*. To try the other samples, open the trigger → *Edit Output* → paste an object from [`samples/sample-emails.json`](samples/sample-emails.json). Pinned data only affects manual editor runs, never production.
 7. Activate both workflows.
 
 > Note: the Sheets nodes select the tab **by name** via an expression. If your n8n version doesn't support by-name selection, open the node and pick the tab from the dropdown instead — everything else stays the same.

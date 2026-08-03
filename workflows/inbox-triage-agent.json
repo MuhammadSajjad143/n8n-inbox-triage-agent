@@ -897,8 +897,46 @@
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "errorWorkflow": "inboxTriageErrors1"
   },
-  "pinData": {},
-  "tags": []
+  "pinData": {
+    "New Unread Email": [
+      {
+        "json": {
+          "id": "18f2a9c4d5e6b7a8",
+          "threadId": "18f2a9c4d5e6b7a8",
+          "labelIds": [
+            "UNREAD",
+            "INBOX"
+          ],
+          "sizeEstimate": 4523,
+          "from": {
+            "value": [
+              {
+                "address": "sarah.chen@meridianlogistics.example",
+                "name": "Sarah Chen"
+              }
+            ],
+            "text": "Sarah Chen <sarah.chen@meridianlogistics.example>"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "hello@yourbusiness.example",
+                "name": ""
+              }
+            ],
+            "text": "hello@yourbusiness.example"
+          },
+          "subject": "Quote request - automating our dispatch confirmation emails",
+          "date": "2026-08-03T09:14:22.000Z",
+          "text": "Hi,\n\nWe process around 200 dispatch confirmation emails per day and we'd like to automate the data entry into our tracking sheet. I saw your automation services online.\n\nCould you send me a quote and rough timeline this week? We want to start before the end of the month.\n\nBest,\nSarah Chen\nOperations Manager, Meridian Logistics",
+          "snippet": "We process around 200 dispatch confirmation emails per day and we'd like to automate..."
+        }
+      }
+    ]
+  },
+  "tags": [],
+  "id": "inboxTriageAgent1"
 }
