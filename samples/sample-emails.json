@@ -1,0 +1,57 @@
+[
+  {
+    "id": "18f2a9c4d5e6b7a8",
+    "threadId": "18f2a9c4d5e6b7a8",
+    "labelIds": ["UNREAD", "INBOX"],
+    "sizeEstimate": 4523,
+    "from": {
+      "value": [{ "address": "sarah.chen@meridianlogistics.example", "name": "Sarah Chen" }],
+      "text": "Sarah Chen <sarah.chen@meridianlogistics.example>"
+    },
+    "to": {
+      "value": [{ "address": "hello@yourbusiness.example", "name": "" }],
+      "text": "hello@yourbusiness.example"
+    },
+    "subject": "Quote request - automating our dispatch confirmation emails",
+    "date": "2026-08-03T09:14:22.000Z",
+    "text": "Hi,\n\nWe process around 200 dispatch confirmation emails per day and we'd like to automate the data entry into our tracking sheet. I saw your automation services online.\n\nCould you send me a quote and rough timeline this week? We want to start before the end of the month.\n\nBest,\nSarah Chen\nOperations Manager, Meridian Logistics",
+    "snippet": "We process around 200 dispatch confirmation emails per day and we'd like to automate..."
+  },
+  {
+    "id": "18f2b1d2e3f4a5b6",
+    "threadId": "18f2b1d2e3f4a5b6",
+    "labelIds": ["UNREAD", "INBOX"],
+    "sizeEstimate": 3110,
+    "from": {
+      "value": [{ "address": "dwayne@brightpath.example", "name": "Dwayne Okafor" }],
+      "text": "Dwayne Okafor <dwayne@brightpath.example>"
+    },
+    "to": {
+      "value": [{ "address": "hello@yourbusiness.example", "name": "" }],
+      "text": "hello@yourbusiness.example"
+    },
+    "subject": "Invoice sync stopped working since yesterday - clients affected",
+    "date": "2026-08-03T10:02:45.000Z",
+    "text": "Hey,\n\nThe invoice sync automation you built for us stopped running since yesterday evening. New invoices are not appearing in the accounting system and two clients have already asked about missing receipts.\n\nCan you look at this today? It's blocking our billing.\n\nThanks,\nDwayne",
+    "snippet": "The invoice sync automation you built for us stopped running since yesterday evening..."
+  },
+  {
+    "id": "18f2c7e8f9a0b1c2",
+    "threadId": "18f2c7e8f9a0b1c2",
+    "labelIds": ["UNREAD", "INBOX"],
+    "sizeEstimate": 8901,
+    "from": {
+      "value": [{ "address": "deals@mega-savings-blast.example", "name": "MEGA SAVINGS" }],
+      "text": "MEGA SAVINGS <deals@mega-savings-blast.example>"
+    },
+    "to": {
+      "value": [{ "address": "hello@yourbusiness.example", "name": "" }],
+      "text": "hello@yourbusiness.example"
+    },
+    "subject": "URGENT!!! You WON a $500 gift card - claim in 24 hours",
+    "date": "2026-08-03T11:47:03.000Z",
+    "text": "CONGRATULATIONS!!! You have been SELECTED to receive a $500 gift card. Click the link below RIGHT NOW to claim your prize before it expires. This is URGENT - only 24 hours left! Unsubscribe here.",
+    "html": "<div><b>CONGRATULATIONS!!!</b> You have been SELECTED to receive a <span>$500 gift card</span>. Click the link below RIGHT NOW to claim your prize before it expires.</div>",
+    "snippet": "CONGRATULATIONS!!! You have been SELECTED to receive a $500 gift card..."
+  }
+]

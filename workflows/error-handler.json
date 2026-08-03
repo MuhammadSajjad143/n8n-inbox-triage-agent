@@ -1,0 +1,156 @@
+{
+  "name": "Inbox Triage - Error Handler",
+  "nodes": [
+    {
+      "id": "err-trigger",
+      "name": "Catch Workflow Errors",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "err-format",
+      "name": "Format Error Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Shape the Error Trigger payload into a row for the Errors tab.\nconst d = $json;\nconst exec = d.execution || {};\nconst err = exec.error || {};\n\nreturn {\n  json: {\n    'Timestamp': new Date().toISOString(),\n    'Workflow': (d.workflow && d.workflow.name) || 'unknown',\n    'Execution ID': exec.id || '',\n    'Failed Node': (err.node && err.node.name) || exec.lastNodeExecuted || 'unknown',\n    'Error Message': String(err.message || 'Unknown error').slice(0, 500),\n    'Email Sender': '',\n    'Email Subject': '',\n    'Execution URL': exec.url || '',\n  },\n};"
+      }
+    },
+    {
+      "id": "err-sheet",
+      "name": "Log Crash to Errors Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Errors"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.Timestamp }}",
+            "Workflow": "={{ $json.Workflow }}",
+            "Execution ID": "={{ $json['Execution ID'] }}",
+            "Failed Node": "={{ $json['Failed Node'] }}",
+            "Error Message": "={{ $json['Error Message'] }}",
+            "Email Sender": "={{ $json['Email Sender'] }}",
+            "Email Subject": "={{ $json['Email Subject'] }}",
+            "Execution URL": "={{ $json['Execution URL'] }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "err-slack",
+      "name": "Alert Ops on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "inbox-triage-alerts"
+        },
+        "text": "=:x: *Workflow crashed:* {{ $json.Workflow }}\n*Failed node:* {{ $json['Failed Node'] }}\n*Error:* {{ $json['Error Message'] }}\n<{{ $json['Execution URL'] }}|Open execution>",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "es1",
+      "name": "Sticky Note es1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        60
+      ],
+      "parameters": {
+        "content": "## Inbox Triage - Error Handler\nSet this as the **Error Workflow** of *Inbox Triage Agent* (main workflow -> Settings -> Error workflow).\n\nIt fires on unhandled crashes, appends the crash to the spreadsheet's **Errors** tab and alerts Slack. Replace the spreadsheet ID placeholder before activating.",
+        "width": 900,
+        "height": 200,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Catch Workflow Errors": {
+      "main": [
+        [
+          {
+            "node": "Format Error Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Report": {
+      "main": [
+        [
+          {
+            "node": "Log Crash to Errors Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Crash to Errors Tab": {
+      "main": [
+        [
+          {
+            "node": "Alert Ops on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

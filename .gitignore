@@ -1,0 +1,15 @@
+# local n8n state
+.n8n/
+
+# dependencies / caches
+node_modules/
+__pycache__/
+*.pyc
+
+# secrets & local env
+.env
+*.credentials.json
+
+# OS noise
+.DS_Store
+Thumbs.db
